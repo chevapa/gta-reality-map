@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>GTA 6 на карте Флориды</title>
+<meta name="description" content="Интерактивная карта: районы и достопримечательности GTA 6 (Вайс-Сити, Леонида) наложены на реальные Майами и Флориду. У каждой точки указан реальный прототип и надёжность совпадения; есть поиск, фильтры и список. Бирюзовое море, розовые районы. GTA 6 real-life locations map, Vice City vs Miami.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Golos+Text:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10202b);--ink:light-dark(#1d1430,#f4f1f8);--mut:light-dark(#5b5470,#b3b9c9);--sea:light-dark(#8ed6d8,#0c3a4a);--land:light-dark(#fffdfb,#1d3140);--line:light-dark(#b9b3c6,#48606f);--pink:light-dark(#d4005f,#ff7eb0);--dist:light-dark(#ff9cc2,#b13a74);--soft:light-dark(#ffe6f0,#3a2338)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:22px max(16px,3vw) 14px}h1{font-size:clamp(26px,4.4vw,42px)}header p{margin:8px 0 0;max-width:68ch;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:0 max(16px,3vw) 12px}
+.bar button{min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:22px;background:none;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--bg);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:min(78vh,820px);min-height:520px}
+#map{background:var(--sea);height:100%;font:inherit;z-index:0}
+aside{display:flex;flex-direction:column;background:var(--bg)}
+.find{padding:12px 16px;display:grid;gap:8px}
+.find input,.find select{width:100%;min-height:44px;font-size:16px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+#list{overflow-y:auto;flex:1;padding:0 8px 12px}
+#list h2{font-size:15px;padding:14px 8px 6px}
+#list button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px;cursor:pointer;min-height:44px;line-height:1.35}
+#list button:hover,#list button[aria-current=true]{background:var(--soft)}
+#list b{display:block;font-weight:600}#list span{color:var(--mut);font-size:15px}
+@media(max-width:820px){main{display:block;height:auto}#map{height:62vh;min-height:400px}#list{max-height:70vh}}
+.land{fill:var(--land);stroke:none}.lake{fill:var(--sea);stroke:none}.lines{stroke:var(--line);fill:none}.road{stroke:var(--line);fill:none}
+.dist{fill:var(--dist);fill-opacity:.62;stroke:var(--pink);stroke-opacity:.7}.dist.on{fill-opacity:.95}
+.pt{fill:var(--pink);stroke:var(--land);cursor:pointer}.pt.c2{fill:var(--land);stroke:var(--pink)}.pt.c3{fill:var(--land);stroke:var(--mut)}
+.lb{white-space:nowrap;width:auto!important;height:auto!important;font-size:13px;line-height:1.15;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 4px var(--land);cursor:pointer}
+.lb b{display:block;font-weight:600}.lb.d b{font-family:Unbounded,system-ui;font-size:13px}.lb i{font-style:normal;opacity:.82}.lb.d{transform-origin:0 0;text-align:center}
+.lb.hid{visibility:hidden}.city{white-space:nowrap;font-size:13px;color:var(--mut);width:auto!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}.leaflet-popup-content{font:15px/1.45 "Golos Text",system-ui;margin:14px 16px}
+.pop b{font:600 16px/1.2 Unbounded,system-ui;display:block;margin-bottom:6px}.pop p{margin:0 0 6px!important}.pop small{font-size:13px;color:var(--mut)}
+.leaflet-control-zoom a{background:var(--bg)!important;color:var(--ink)!important;width:44px!important;height:44px!important;line-height:44px!important}
+.leaflet-control-attribution{background:var(--bg)!important;color:var(--mut)!important;font-size:13px!important}.leaflet-control-attribution a{color:inherit!important}
+</style>
+<header><h1>GTA 6 на карте Флориды</h1><p>Районы и места Вайс-Сити и Леониды стоят там, где находятся их реальные прототипы. Нажмите на точку или строку списка.</p></header>
+<div class="bar" id="views"><button data-v="miami">Майами</button><button data-v="center">Даунтаун</button><button data-v="beach">Саут-Бич</button><button data-v="fl">Флорида</button><button data-v="se">Север: Джорджия и Каролина</button></div>
+<main><div id="map" role="application" aria-label="Карта Майами и Флориды с местами из GTA 6"></div>
+<aside><div class="find"><input id="q" type="search" placeholder="Поиск: Sahara, Wynwood…" aria-label="Поиск места"><select id="kind" aria-label="Что показывать"><option value="">Всё</option><option value="d">Только районы и регионы</option><option value="p">Только достопримечательности</option><option value="1">Только надёжные совпадения</option></select></div><div id="list"></div></aside></main>
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;padding:28px max(16px,3vw)}
+.how h2{font-size:17px;margin-bottom:6px;display:flex;gap:10px;align-items:center}.how p{margin:0;color:var(--mut)}
+.how i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--pink);border:3px solid var(--pink)}.how .b i{background:none}.how .c i{background:none;border-color:var(--mut)}
+footer{background:var(--soft);padding:22px max(16px,3vw) 32px}footer p{margin:0 0 10px;max-width:80ch}footer a{color:var(--pink)}
+@media(max-width:820px){.how{grid-template-columns:1fr}}
+</style>
+<section class="how"><div><h2><i></i>Названо в источниках</h2><p>Прототип прямо указан в фанатской базе или в гидах: по зданию, вывеске или форме острова.</p></div>
+<div class="b"><h2><i></i>Приблизительно</h2><p>Источники дают только общее сходство («западный Майами») или расходятся между собой.</p></div>
+<div class="c"><h2><i></i>Предположение Claude</h2><p>Прямого совпадения не нашлось. Вывод сделан по описанию места и географии.</p></div></section>
+<footer><p>Rockstar прототипы официально не подтверждала. Карта показывает реальную географию: в игре расстояния сжаты, а части Леониды переставлены. Поэтому прототипы одного игрового города могут лежать в разных концах штата.</p>
+<p>Координаты точек проставлены вручную, возможна погрешность. Границы районов: официальные районы Майами, а Даунтаун и Брикелл разделены по реке.</p>
+<p>Совпадения: <a href="https://gta6art.com/gta-6-real-life-locations">gta6art (данные GTADB)</a> (<a href="https://gtadb.org">gtadb.org</a>, CC BY 4.0), <a href="https://thegta6map.com/articles/gta-6-real-life-locations">thegta6map</a>, <a href="https://photoscout.io/gta-6-real-life-locations/">photoscout</a>, <a href="https://gtaviinsider.com/gta-6-vice-city-locations/">gtaviinsider</a>, <a href="https://www.gtasixmap.com/guides/gta-6-landmarks">gtasixmap</a>.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="geo.js"></script>
+<script>
+{
+// [игра, прототип, широта, долгота, надёжность 1-3, заметка]
+const G={
+'Районы Вайс-Сити':['d',[
+['Downtown','Даунтаун Майами',25.7775,-80.1935,1,'Небоскрёбы, арена и клубы.'],
+['Tequesta','Брикелл',25.7625,-80.1945,1,'Финансовый район к югу от реки.'],
+['Tequesta Retreat','Брикелл-Ки',25.7687,-80.1852,1,'Островок с башнями у берега.'],
+['Little Cuba','Маленькая Гавана',25.7712,-80.2165,1,'Кубинские кафе и пекарни.'],
+['Stockyard','Винвуд',25.8035,-80.196,1,'Муралы и автосходки.'],
+['Decor District','Дизайн-дистрикт',25.8135,-80.1925,1,'Бутики моды и дизайна.'],
+['La Perle','Маленькое Гаити',25.833,-80.197,1,'Гаитянский квартал с муралами.'],
+['Bayside','Эджуотер и берег залива',25.7965,-80.1885,2,'Источник пишет только «набережная Майами».'],
+['Crosstown','Овертаун',25.7885,-80.203,3,'Источники пишут «центральный Майами»; Овертаун лежит у похожей развязки.'],
+['Peacock Bay','Коконат-Гроув',25.7285,-80.243,1,'Спокойная набережная на юге.'],
+['Rockridge','Район стадиона loanDepot',25.7815,-80.228,2,'Привязка по стадиону Fleeca Field.'],
+['Salton','Западный Майами у аэропорта',25.785,-80.262,2,'Точного прототипа источники не называют.'],
+['Balsero','Западный Майами',25.763,-80.31,2,'Точного прототипа источники не называют.'],
+['Southside','Юг Майами',25.75,-80.236,2,'Точного прототипа источники не называют.'],
+['Port Vice City','Порт Майами, остров Додж',25.774,-80.171,1,'Круизы и контейнеры.']]],
+'Вайс-Бич и острова':['d',[
+['Ocean Beach','Саут-Бич',25.7835,-80.137,1,'Отели ар-деко на набережной.'],
+['Washington Beach','Майами-Бич к северу от Саут-Бич',25.825,-80.1235,1,'Башни отелей и кондоминиумов.'],
+['Starfish Island','Стар-Айленд',25.7775,-80.1505,1,'Остров особняков.'],
+['Rialto Islands','Венецианские острова',25.7912,-80.161,1,'Острова на платной дороге через залив.'],
+['Leaf Links','Индиан-Крик',25.8745,-80.139,1,'Частный остров с гольф-клубом.'],
+['Waxman Island','Уотсон-Айленд',25.7845,-80.1755,3,'Остров у материка с причалами.'],
+['Dalton Island','Фишер-Айленд',25.761,-80.142,3,'На оба острова попадают на пароме.'],
+['Catalan Key','Ки-Бискейн',25.695,-80.163,2,'Фанатское совпадение, не подтверждено.'],
+['Gloriana Key','Вирджиния-Ки',25.747,-80.151,3,'В игре здесь Aqua Stadium, а на Вирджиния-Ки стоит Морской стадион Майами.']]],
+'Места в центре Вайс-Сити':['p',[
+['Sahara Arena','Kaseya Center',25.7814,-80.187,1,'Арена на берегу залива.'],
+['Megamundo','One Biscayne Tower',25.7737,-80.1879,1],
+['Heath Tower','Miami Tower',25.7724,-80.1916,1],
+['Piker Financial Center','Southeast Financial Center',25.7718,-80.1877,1],
+['Galina Ballet Opera House','Центр Адриенны Аршт',25.7874,-80.1901,1,'Часть Vice City Arts Center.'],
+['Palaestra Tower','Башня Sears',25.7866,-80.1893,1,'Башня старого универмага, 1300 Biscayne Blvd.'],
+['NINE1NINE','Клуб E11EVEN',25.785,-80.1936,1],
+['The Vault','Club Space',25.7845,-80.1927,1],
+['Shoreline Market','Bayside Marketplace',25.7783,-80.1867,1],
+['Колесо обозрения','Skyviews Miami',25.7787,-80.1848,1],
+['Амфитеатр','FPL Solar Amphitheater',25.7755,-80.1856,1],
+['Музей искусств','Музей Переса (PAMM)',25.7859,-80.1862,1],
+['The Sumerian','Marriott Biscayne Bay',25.7899,-80.1858,1],
+['Gemini Tower','The Grand',25.7911,-80.1856,1],
+['Clarissa Hotel','InterContinental Miami',25.7725,-80.1849,1],
+['Chariot Empire Suites','YVE Hotel',25.7748,-80.1876,1],
+['Akio Hotel','Mandarin Oriental',25.7652,-80.1852,1],
+['Elwood Lewis Village','Mary Brickell Village',25.7655,-80.1931,1],
+['Fleeca Field','Стадион loanDepot Park',25.7781,-80.2196,1],
+['El Gabeto Center','Церковь Сент-Джон-Боско',25.7733,-80.218,1],
+['Тоннель Port Vice City','Тоннель порта Майами',25.7805,-80.1775,1]]],
+'Места в Вайс-Бич':['p',[
+['Shore Drive','Оушен-Драйв',25.7793,-80.1309,1,'Главная набережная с отелями.'],
+['Ocean View Hotel','Clevelander',25.7806,-80.1305,1],
+['Hotel Dixon','Hotel Victor',25.7823,-80.1303,1],
+['Dominion Hotel','Cardozo',25.7839,-80.1301,1],
+['Paramour Hotel','Congress Hotel',25.7812,-80.1304,1],
+['Cortez Hotel','Colony Hotel',25.7772,-80.1313,1],
+['Atlantis Hotel','Beacon',25.7768,-80.1314,1],
+['Cordelia','Park Central',25.776,-80.1316,1],
+['Полиция Вайс-Бич','Полиция Майами-Бич',25.7818,-80.1327,1],
+['The Atoll','Loews Miami Beach',25.789,-80.1293,1],
+['Bayfront Heights','Royal Palm',25.7881,-80.1294,1],
+['Crystal Beach Club','Ritz-Carlton South Beach',25.7905,-80.1287,1],
+['Vice Museum of Art','Музей Бэсс',25.7967,-80.1299,1],
+['Y Vice City','W South Beach',25.7975,-80.1273,1],
+['VYB','Клуб LIV',25.8179,-80.1222,1],
+['Vice Regal','Ritz-Carlton Bal Harbour',25.898,-80.1243,1]]],
+'Окрестности Вайс-Сити':['p',[
+['Аэропорт VCIA','Аэропорт Майами (MIA)',25.7933,-80.2906,1],
+['Океанариум Вайс-Сити','Miami Seaquarium',25.734,-80.165,1],
+['Маяк Catalan Key','Маяк Кейп-Флорида',25.6666,-80.1559,1],
+['Rivo Bridge','Западный мост Венецианской дамбы',25.7904,-80.1825,1],
+['База береговой охраны','База USCG Майами-Бич',25.7705,-80.1455,1],
+['Gator Plaza','Dolphin Mall',25.7877,-80.3803,2,'Фанатское совпадение, не подтверждено.'],
+['АЭС Tortoise Head','АЭС Терки-Пойнт',25.435,-80.331,1],
+['Водонапорная башня Hamlet','Башня в Хомстеде',25.4705,-80.4735,1]]],
+'Города и регионы Леониды':['d',[
+['Vice City','Майами',25.79,-80.215,1,'Главный город. Приблизьте карту, чтобы увидеть районы.'],
+['Hamlet','Хомстед и Флорида-Сити',25.456,-80.482,1],
+['Leonida Keys','Флорида-Кис',24.76,-81.0,1,'Цепочка островов на юге.'],
+['Key Lento','Ки-Ларго',25.0865,-80.4473,1,'Здесь живёт Джейсон.'],
+['Grassrivers','Эверглейдс',25.72,-80.92,1,'Болота, мангры и аллигаторы.'],
+['Capri','Нейплс',26.142,-81.795,2,'Пирс взят из Нейплса, но один гид сравнивает город с Себрингом и Лейклендом.'],
+['Ambrosia','Клуистон',26.754,-80.934,1,'Сахарный городок у озера.'],
+['Lake Leonida','Озеро Окичоби',26.95,-80.8,1],
+['Waning Sands','Пемброк-Пайнс',26.0078,-80.2963,2,'Опирается на один гид.'],
+['Watson Bay','Сидар-Ки',29.1386,-83.0351,1],
+['Port Gellhorn','Панама-Сити',30.1588,-85.6602,1,'Увядший курорт на берегу залива.'],
+['Mount Kalaga National Park','Леса Северной Флориды',30.45,-82.6,2,'Сама гора и водопады взяты из Джорджии и Северной Каролины.']]],
+'Места Леониды':['p',[
+['The Rusty Anchor','Caribbean Club, Ки-Ларго',25.1452,-80.3965,1],
+['Wonder Whale','Rain Barrel Village, Исламорада',24.96,-80.57,1],
+['Дирижабль Maroon Key','«Толстый Альберт», Каджо-Ки',24.696,-81.505,1],
+['Mile Zero Air Station','Авиабаза ВМС Ки-Уэст',24.5757,-81.6889,1],
+['Визит-центр Grassrivers','Центр Гая Брэдли, Фламинго',25.1415,-80.9245,1],
+['Пирс Capri','Пирс Нейплса',26.1316,-81.8074,1],
+['Завод Allied Crystal','Завод U.S. Sugar',26.735,-80.945,1],
+['Полиция Ambrosia','Шериф округа Де-Сото, Аркейдия',27.2159,-81.8584,1],
+['Thrillbilly Mud Club','Redneck Mud Park, Пунта-Горда',26.94,-81.78,1],
+['Gellhorn International Raceway','Автодром Себринг',27.4547,-81.3483,1,'Отдельные повороты повторяют Спа, Монцу и Ле-Ман.'],
+['Evergreen Mall','Аутлеты Вайнленд, Орландо',28.388,-81.494,1],
+['Bocamar Bridge','Мост Саншайн-Скайуэй',27.6203,-82.6556,1],
+['Краны порта Gellhorn','Порт Тампы',27.93,-82.44,1],
+['Emerald River','Кристал-Ривер',28.9025,-82.5926,1],
+['Ресторан Bitehouse','Seabreeze, Сидар-Ки',29.1355,-83.031,1],
+['Аэропорт Henry J Edwards','Аэропорт Сидар-Ки',29.1342,-83.0505,1],
+['Вокзал Port Gellhorn','Станция Amtrak в Уолдо',29.79,-82.168,1],
+['Тюрьма Hamlet','Тюрьма New River, Рейфорд',30.07,-82.19,1],
+['Starlet Motel','Economy Inn, Лоти',30.045,-82.07,1],
+['Трейлерный парк','Мексико-Бич',29.948,-85.418,1],
+['Crossroad Park Minimall','Callaway Village Square',30.153,-85.57,1]]],
+'За пределами Флориды':['p',[
+['Manifest Canyon','Каньон Провиденс, Джорджия',32.068,-84.907,1],
+['Труба Port Gellhorn','Фабрика Арагон, Джорджия',34.046,-85.057,1],
+['Dawson Dam','Плотина Таллула-Фолс, Джорджия',34.739,-83.391,1],
+['Мостик у водопада','Водопад Амикалола, Джорджия',34.566,-84.244,1],
+['Гора Mount Kalaga','Гора Тейбл-Рок, Северная Каролина',35.89,-81.884,1]]]};
+const $=i=>document.getElementById(i),P=[];
+for(const g in G)for(const a of G[g][1])P.push({g,k:G[g][0],n:a[0],r:a[1],ll:[a[2],a[3]],c:a[4],t:a[5]||'',i:P.length});
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:17,zoomSnap:.25,maxBounds:[[21,-93],[39,-74]],preferCanvas:false,zoomAnimation:!calm});
+L.control.zoom({position:'topright',zoomInTitle:'Приблизить',zoomOutTitle:'Отдалить'}).addTo(map);
+map.attributionControl.setPrefix(false).addAttribution('GSHHG · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Natural Earth');
+const V={miami:[[25.705,-80.30],[25.862,-80.105]],center:[[25.7615,-80.2005],[25.793,-80.178]],beach:[[25.7735,-80.143],[25.8,-80.122]],fl:[[24.45,-86.3],[30.9,-79.9]],se:[[29.9,-86.5],[36.3,-80.5]]};
+map.fitBounds(V.miami);
+const poly=(d,c,w)=>L.geoJSON(d,{interactive:false,style:{className:c,weight:w||0,fillOpacity:1}}).addTo(map);
+poly(GEO.state,'land');poly(GEO.miami,'land');poly(GEO.lake,'lake');poly(GEO.lines,'lines',1);
+for(const l of[[[25.8125,-80.189],[25.8125,-80.142]],[[25.787,-80.187],[25.7845,-80.174],[25.7755,-80.155],[25.7705,-80.14]],[[25.7905,-80.187],[25.7905,-80.144]],[[25.7487,-80.201],[25.746,-80.176],[25.735,-80.165],[25.71,-80.161]],[[25.8465,-80.182],[25.849,-80.155],[25.852,-80.123]]])L.polyline(l,{className:'road',weight:2.5,interactive:false}).addTo(map);
+const D={};
+for(const n in GEO.dist){const p=P.find(p=>p.n===n);D[n]=L.geoJSON(GEO.dist[n],{style:{className:'dist',weight:1.2}}).addTo(map).on('click',()=>open(p))}
+for(const [n,a,o] of[['Таллахасси',30.44,-84.28],['Атланта',33.75,-84.39]])L.marker([a,o],{interactive:false,icon:L.divIcon({className:'city',html:n,iconAnchor:[0,8]})}).addTo(map);
+for(const p of P){
+ p.dot=D[p.n]?null:L.circleMarker(p.ll,{radius:p.k==='d'?7:5.5,weight:2.5,className:'pt c'+p.c,fillOpacity:1}).on('click',()=>open(p));
+ p.lab=L.marker(p.ll,{keyboard:false,icon:L.divIcon({className:'lb '+(p.k==='d'?'d':''),html:`<b>${p.n}</b><i>${p.r}</i>`,iconSize:null,iconAnchor:[0,0]})}).on('click',()=>open(p));
+}
+let shown=P,cur=null;
+const CL=['','Прототип назван в источниках','Приблизительное совпадение','Предположение Claude'];
+function open(p){cur=p;const need=p.g.startsWith('Места в')?15.5:p.g.includes('Районы')||p.g.includes('Вайс-Бич и')||p.g.startsWith('Окр')?13:p.g==='За пределами Флориды'?8:9;
+ map.closePopup();map.setView(p.ll,Math.max(map.getZoom(),need),{animate:!calm});
+ L.popup({maxWidth:270,offset:[0,-4],autoPan:false}).setLatLng(p.ll).setContent(`<div class="pop"><b>${p.n}</b><p>Прототип: ${p.r}</p>${p.t?`<p>${p.t}</p>`:''}<small>${CL[p.c]}</small></div>`).openOn(map);
+ for(const n in D)D[n].eachLayer(l=>l._path&&l._path.classList.toggle('on',n===p.n));
+ document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===p.i));}
+function place(){ // подписи без наложений: сначала районы, затем места
+ const z=map.getZoom(),B=map.getSize(),used=[{x:B.x-60,y:0,w:60,h:108},{x:B.x-300,y:B.y-20,w:300,h:20}];
+ const big=p=>p.g==='Города и регионы Леониды',far=p=>big(p)||p.g==='Места Леониды'||p.g==='За пределами Флориды';
+ const vis=shown.filter(p=>{const s=far(p)?!(p.n==='Vice City'&&z>=11):z>=(p.k==='d'?11:p.g.startsWith('Окр')?10.5:13);
+  if(p.dot){s?p.dot.addTo(map):p.dot.remove()}s?p.lab.addTo(map):p.lab.remove();return s});
+ for(const p of vis)if(p.dot){const a=map.latLngToContainerPoint(p.ll);p.xy=a}else p.xy=map.latLngToContainerPoint(p.ll);
+ vis.sort((a,b)=>(b===cur)-(a===cur)||(b.k==='d')-(a.k==='d')||a.i-b.i);
+ const dots=vis.filter(p=>p.dot).map(p=>({p,x:p.xy.x-6,y:p.xy.y-6,w:12,h:12}));
+ for(const p of vis){const e=p.lab.getElement(),w=e.offsetWidth,h=e.offsetHeight,{x,y}=p.xy;
+  const opt=p.dot?[[11,-h/2],[-w-11,-h/2],[-w/2,10],[-w/2,-h-10]]:[[-w/2,-h/2]];let ok=null;
+  for(const [dx,dy] of opt){const r={x:x+dx,y:y+dy,w,h};
+   if(r.x<2||r.y<2||r.x+w>B.x-2||r.y+h>B.y-2)continue;
+   const hit=o=>r.x<o.x+o.w+3&&o.x<r.x+w+3&&r.y<o.y+o.h+1&&o.y<r.y+h+1;
+   if(used.some(hit)||dots.some(o=>o.p!==p&&hit(o)))continue;ok=[dx,dy];used.push(r);break}
+  e.classList.toggle('hid',!ok);if(ok){e.style.marginLeft=ok[0]+'px';e.style.marginTop=ok[1]+'px'}}
+}
+function draw(){const q=$('q').value.trim().toLowerCase(),k=$('kind').value;
+ for(const p of P){p.dot&&p.dot.remove();p.lab.remove()}
+ shown=P.filter(p=>(!q||(p.n+' '+p.r+' '+p.t).toLowerCase().includes(q))&&(!k||(k==='1'?p.c===1:p.k===k)));
+ let h='',g='';for(const p of shown){if(p.g!==g){g=p.g;h+=`<h2>${g}</h2>`}h+=`<button data-i="${p.i}"><b>${p.n}</b><span>${p.r}</span></button>`}
+ $('list').innerHTML=h||'<p style="padding:8px">Ничего не нашлось. Попробуйте другое название.</p>';place()}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){open(P[b.dataset.i]);if(innerWidth<=820)$('map').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}};
+$('q').oninput=$('kind').onchange=draw;
+const press=v=>document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+$('views').onclick=e=>{const v=e.target.dataset.v;if(!v)return;map.closePopup();cur=null;map.fitBounds(V[v],{animate:!calm});press(v)};
+map.on('dragstart',()=>press(''));map.on('moveend zoomend resize',place);press('miami');draw();
+document.fonts&&document.fonts.ready.then(place);
+}
+</script></body></html>
