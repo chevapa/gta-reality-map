@@ -6,7 +6,7 @@ const map=L.map('map',{zoomControl:false,layers:[osm],zoomSnap:.5,minZoom:5});
 L.control.zoom({position:'bottomright',zoomInTitle:'Приблизить',zoomOutTitle:'Отдалить'}).addTo(map);
 L.control.layers({'Карта':osm,'Спутник':sat},null,{position:'bottomright',collapsed:innerWidth<=760}).addTo(map);
 const V={miami:[[25.715,-80.27],[25.86,-80.11]],center:[[25.762,-80.2],[25.793,-80.18]],beach:[[25.774,-80.14],[25.799,-80.124]],keys:[[24.5,-81.85],[25.3,-80.2]],fl:[[24.5,-86],[30.8,-80]],se:[[29.6,-86.5],[36.1,-80.8]]};
-const SURE=['','Прототип назван в источниках','Приблизительное совпадение','Предположение, прямого подтверждения нет'];
+const SURE=['','Прототип назван в источнике','Собирательный образ, точного прототипа нет'];
 // вид точки: d — район, r — город или регион, p — место
 const kind=p=>p.group==='Города и регионы'?'r':p.group.startsWith('Районы')?'d':'p';
 const cluster=L.markerClusterGroup({maxClusterRadius:46,showCoverageOnHover:false,disableClusteringAtZoom:17,animate:!calm,iconCreateFunction:c=>L.divIcon({html:`<div class="cl">${c.getChildCount()}</div>`,className:'',iconSize:[38,38]})}).addTo(map);
@@ -14,7 +14,7 @@ PLACES.forEach((p,i)=>{p.i=i;p.k=kind(p);
  const own=p.k==='d'&&DISTRICTS[p.name];
  p.m=L.marker([p.lat,p.lng],{title:`${p.name}: ${p.real}`,alt:p.name,zIndexOffset:p.k==='p'?0:500,icon:L.divIcon({className:'',iconSize:[18,18],html:`${own?'':`<div class="pin ${p.k} c${p.sure}"></div>`}<div class="tag ${p.k} no"><b>${p.name}</b><i>${p.real}</i></div>`})});
  const at=`${p.lat},${p.lng}`;
- p.m.bindPopup(`<h3>${p.name}</h3><p>Прототип: <b>${p.real}</b></p>${p.note?`<p>${p.note}</p>`:''}<small>${SURE[p.sure]}</small><div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${at}">Google Maps</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${at}">Street View</a></div>`,{maxWidth:290,minWidth:250,autoPanPaddingTopLeft:[16,120],autoPanPaddingBottomRight:[16,90]});
+ p.m.bindPopup(`<h3>${p.name}</h3><p>Прототип: <b>${p.real}</b></p>${p.note?`<p>${p.note}</p>`:''}<small>${SURE[p.sure]}.<br>Источник: <a target="_blank" rel="noopener" href="${p.source}">${p.sourceName}</a></small><div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${at}">Google Maps</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${at}">Street View</a></div>`,{maxWidth:290,minWidth:250,autoPanPaddingTopLeft:[16,120],autoPanPaddingBottomRight:[16,90]});
  p.m.on('popupopen',()=>mark(p)).on('popupclose',()=>mark(null));
  if(own)p.poly=L.geoJSON(DISTRICTS[p.name],{style:{className:'district'}}).on('click',()=>p.m.openPopup());
 });
@@ -39,7 +39,7 @@ $('groups').innerHTML=G.map((g,i)=>`<label><input type="checkbox" id="g${i}" che
 function filter(){const q=$('q').value.trim().toLowerCase();
  shown=PLACES.filter(p=>$('g'+G.indexOf(p.group)).checked&&(!$('sure').checked||p.sure===1)&&(!q||[p.name,p.real,p.q,p.note].join(' ').toLowerCase().includes(q)));
  cluster.clearLayers();cluster.addLayers(shown.filter(p=>p.k==='p').map(p=>p.m));
- let h='',g='';for(const p of shown){if(p.group!==g)h+=`<h2>${g=p.group}</h2>`;h+=`<button data-i="${p.i}"><b>${p.name}</b><span>${p.real}</span></button>`}
+ let h='',g='';for(const p of shown){if(p.group!==g)h+=`<h2>${g=p.group}</h2>`;h+=`<div class="row"><button data-i="${p.i}"><b>${p.name}</b><span>${p.real}</span></button><a class="src" target="_blank" rel="noopener" href="${p.source}" aria-label="Источник для ${p.name}">${p.sourceName}</a></div>`}
  $('list').innerHTML=h||'<p style="padding:0 8px">Ничего не нашлось. Попробуйте другое название.</p>';$('count').textContent=shown.length;layers()}
 function go(p){press('');const z=p.k==='p'?(p.group==='Леонида'||p.group==='За пределами Флориды'?14:17):p.k==='d'?14:10;
  if(innerWidth<=760)panel(false);

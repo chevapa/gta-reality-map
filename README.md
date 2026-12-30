@@ -14,14 +14,24 @@
 
 Сборка не нужна.
 
-## Точность
+## Источники
 
-Прототипы собраны по фанатским источникам, Rockstar их официально не подтверждала. Координаты зданий сверены с OpenStreetMap, где они нашлись; остальные точки приблизительные.
+У каждого места в `places.js` обязательны поля `source` (ссылка на источник прототипа) и `sourceName`:
+
+```json
+{"group": "Вайс-Сити: места", "name": "Sahara Arena", "real": "Kaseya Center", "q": "", "lat": 25.7814, "lng": -80.187, "sure": 1, "note": "", "source": "https://map.gtadb.org/#VI,-304.000,457.000,1.000,L187", "sourceName": "gtadb, L187"}
+```
+
+`sure`: 1, если источник называет прототип, 2, если это собирательный образ.
+
+Источники фанатские, Rockstar прототипы официально не подтверждала.
 
 ## Данные
 
-- Совпадения мест: участники [gtadb.org](https://gtadb.org) (CC BY 4.0) и гиды, указанные на странице
-- Карта и координаты: © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), спутник: Esri
+- Здания, прототипы и координаты: участники [gtadb.org](https://gtadb.org), CC BY 4.0
+- Районы и города: [GTA Wiki](https://gta.wiki)
+- Отдельные места: thegta6map, photoscout, vice6map
+- Карта: © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), спутник: Esri
 - Контуры островов: GSHHG
 - Районы Майами: [click_that_hood](https://github.com/codeforgermany/click_that_hood)
 

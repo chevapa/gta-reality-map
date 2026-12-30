@@ -21,7 +21,7 @@ button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}.dark
 label{display:flex;gap:10px;align-items:center;min-height:38px;font-size:15px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink)}
 #list h2,.about h2{font-size:14px;margin:14px 8px 4px;color:#6b2350}
 #list button{display:block;width:100%;text-align:left;border:0;box-shadow:none;background:none;font-weight:400;padding:6px 8px}
-#list button:hover,#list [aria-current=true]{background:#ffd3e6}#list b{display:block;line-height:1.25}#list span{font-size:14px;color:#5C564A}
+#list button:hover,#list [aria-current=true]{background:#ffd3e6}#list .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.src{font-size:13px;color:#a3005a;padding:12px 8px}.leaflet-popup-content small a{color:#a3005a}#list b{display:block;line-height:1.25}#list span{font-size:14px;color:#5C564A}
 .about{border-top:2px solid var(--ink);margin-top:14px;font-size:14px}.about p{margin:0 8px 8px}.about a{color:#a3005a}
 /* карта */
 .district{fill:var(--pink);fill-opacity:.13;stroke:var(--pink);stroke-width:2.5}.district.on{fill-opacity:.35}
